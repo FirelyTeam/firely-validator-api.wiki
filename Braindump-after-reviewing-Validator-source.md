@@ -146,6 +146,9 @@ Nieuw:
 	• Must also be able to resolve schemas in schemas (and hence contained structdefs in structdefs)
 	• Copy over the (static, compiletime) analysis of compatibility between typeref profile and typeref.code
 	• Trace levels
+* Verbetering string pattern doorzetten naar compile kant nieuwe validator.
+
+
 
 
 Extension+Resource SchemaREferenceAssertion toevoegen
