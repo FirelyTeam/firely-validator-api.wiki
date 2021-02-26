@@ -123,7 +123,9 @@
 * Create discriminator-less slicingAssertion and improve the TypeRef generator to use those instead of (validation,SUCCESS) =>  (() => validation)
 * For R3 convert the empty TypeRef.Code to the new schema reference for the primitive types by inspecting the extension
 * TODO: Location? oplossen
-
+* ElementSchemaResolver => zou die ook symbolische referenties zoals urn:datatype:x of urn:resource:y moeten kunnen?  *iets* moet soms mappen tussen
+de "lokale" naam van een (resource)type en het schema waartegen dat gevalideerd moet worden (e.g. omzetten typeRef.Code -> reference, or op runtime
+het `resourceType` omzetten naar iets valideerbaars). TypeRef validatie heeft een probleem anders bij References met zonder targetprofile/abstract targetprofile
 
 Car file serialization test:
 	• Add SchemaReferenceAssertion
