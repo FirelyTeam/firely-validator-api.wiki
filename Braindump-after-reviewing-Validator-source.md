@@ -1,68 +1,14 @@
-## ValidationContext.cs
-* ResolveExternalReferences/OnExternalResolutionNeeded - we moeten documenteren wanneer dit precies aangeroepen wordt, dit gaf wat verwarring bij het Simplifier team
-* Ik denk dat we twee dingen nodig hebben (in de versie 1.0 had ik deze switch ook gemaakt,maar niet altijd de juiste conclusie getrokken): volgens mij hebben we een settings object nodig + een gedeeld stuk state tussen de validatie-objectjes (bijvoorbeeld om per validatie-invocatie (wat dat dan ook is) state te hebben (bijv om cycles te kunnen detecteren). Verschil tussen Context en Settings?  Misschien…voor settings is er een default, maar wij hebben toch echt een terminologyservice etc nodig. En een IResourceResolver etc.
-* Waarschijnlijk zitten hier compile-time en run-time settings door elkaar?
-* ToTypedElement is hier natuurlijk getruukt omdat dat versie-specifieke code aanroept.  Wanneer is deze functie nodig?  Ik merk dat voor 1.0 goldt dat voor het simplifier team onduidelijk was wanneer dit nou gebeurde en via welke callback.  Misschien moet de validator minder slim worden hier, en simpelweg een enkel event/func in de settings hebben (nu is het een twee-lagige aanpak, eerst het event proberen en als dat niet lukt nogmaals de resource resolver - dit is natuurlijk niet duidelijk voor de gebruiker van de validator z0e ExternalReferenceResolutionNeeded())
-* Gek dat er een read-only property in deze settings-achtige klasse zit? (Filter)
-* We moeten er voor zorgen dat je geen ValidationContext kunt maken als die niet aan de minimumeisen voldoet (e.g. een terminology service moet er gewoon zijn).
-* De snapshot generator lijkt er te zijn uitgewerkt, toch?  Dat wordt nu altijd extern gedaan?
-
-## IValidatable.cs
-* De extension methods hoeven geen Asynx suffix meer te hebben - async is tegenwoordig de default ;-)
-* And the #1 question - should we still do this against ITypedElement?  We should in any case avoid using .Location, and .Definition, since those are going to disappear.  It's attractive to move over to ITypedDictionary (or whatever) so we can easily create test instances from simple dynamics or objects.
-
 ## AssertionExtensions.cs
 * Ik zou het liever hebben dat elke component die een IssueAssertion toevoegt, ook de conclusie trekt en dus een ResultAssertion toevoegt.  Of we maken IssueAssertion een kind ("detail") van een ResultAssertion.  Of een subklasse van ResultAssertion.  
 * Kunnen er geen Issues zijn die enkel waarschuwingen zijn?  Nu wordt het altijd omgezet in een FAILURE toch?
 * GetIssueAssertions lijkt te suggeren dat IssueAssertion al een kind van ResultAssertion is. Nice.  Maar wat gebeurt hier dan? Is dit om de algemene problematiek op te lossen dat als er diep beneden een issue ontstaat dat je die helemaal omhoog probeert te werken?  (goed voor de performance, ipv de hele boom doorakkeren naar een Result.FAILURE?)
 * Ik denk dat we iets moeten verzinnen dat een implementator (buiten ons twee) van nieuwe validatieblokjes "vanzelf" goed doet.  Hoe moet bijv. Martijn weten dat hij deze extensiemethodes moet gebruiken?  Ik had ook de neiging ze internal te maken, omdat ze zo specifiek zijn - maar blokjesauteurs moeten dit nu ook kunnen. Dit is nog een puzzel denk ik.
 
-## Children.cs
-* result += await matchResult.Matches.Select(m => m.Assertion.Validate(m.InstanceElements, vc)).AggregateAsync();   Dit is een magische regel, hier recursed de validator en wordt de boom doorlopen. Hier dringen zich ook vragen op als: hoe komt een ResultAssertion omhoog (dit zit ook nog in ElementSchema trouwens - en alles met sub-groepen). Maar nog belangrijker (en iets zegt me dat dat niet juist is), het Child blokje bepaalt het "schedulen" van nieuwe validatietaken.  Wat als we een breadth-first wilde doen?  Wat als we de blokjes echt parrallel willen valideren?  Dan wordt dat opeens een de verantwoordelijkheid/configuratie van het Child blokje.  Dat klinkt raar!  Wellicht zou de Children.cs in zijn validatiecontext op zoek moeten naar een "Scheduler" object waaraan hij de child-validatie stapjes aanbiedt.
-
-## ElementSchema.cs
-* // TODO: should we do this, so we have always an Id?   We should not generate an Id.  Either we decide that we don't do anonymous groups (all generators should supply a name here, they know better than us what a good name would be), or we recognize the need for anonymous groups (much like  {   } scopes within a function in C#), and they just don’t have an id.
-*  //TODO: can we do this as well? Makes it a bit shorter..  No, that would make every assertion IGroupValidatable, no?
-
-## IElementSchema.cs
-* Deze interface heeft maar 1 implementatie - waar hebben we deze eigenlijk voor?  Waarschijnlijk is het meest nuttige aspect dat het een "container" is voor andere regels - maar zullen we het dan niet een andere naam geven?
-
-## IncorrectElementDefinitionException.cs
-* Is this an exception thrown when we find  a "compiletime" mistake?  Do we do that consistently?  Check!
-* In the shim we make around this new code in the old validator, we should catch it and turn it into a classic OperationOutcome.
-	
-## ITerminologyServiceNEW.cs
-* In lijn brengen met ICodeValidationService (uit het Car project), zoals we al hadden gezien.
-
-## ValidationResult
-* We gebruiken UNDECIDED nog veel te weinig.  Dat klopt wel, want de oude validator had die uitkomst niet (alhoewel dat wel had gemoeten).  Eigenlijk nog een keer alle successes/failures langs om te kijken welke UNDECIDED moeten worden.  Dat levert natuurlijk uitdagingen op om de nieuwe validator te gebruiken voor de oude situatie, want welke UNDECIDED werd uiteindelijk een TRUE en welke een FALSE in de oude validator?
-* Evidence1? Die heeft documentatie nodig ;-)
-
 ## Trace.cs
 * Moet hier nog iets met de TODO's bovenin?
 * Hoe verschillend is dit van een IssueAssertion (met level trace?)
 * Jammer dat deze niet in de output komen (omdat ze niet validatable zijn).
-
-## Support folder
-* Dat zijn natuurlijk allemaal hoofdpijndossiers die we even door moeten lopen….
-
-## ValidationExtensions.cs
-* "// to protect that IValidatables are executed with null"  had het dan niet `input?.Any() == true` moeten zijn?
-* "Uri? uri"  -> hoe kunnen deze functies werken met een null in uri?  getSchema kan daar vast niet tegen?  Waarom mag uri null zijn als er een enkele input is, maar niet (laatste overload) als er een collectie van inputs is?
-
-## ValueElementNode
-* Deze klasse moet vast `internal` zijn.
-* Misschien kunnen we AddValueNode/ValueElementNodeExtensions gewoon een lokale functie maken van de betreffende Validate() function - we herbruiken deze denk ik nergens?
-* We wrappen nu volgens mij ELKE node van een instance in deze node, en hij simuleert een .Value indien nodig. Dit genereert dus 2x zoveel objects als dat er in een instance zit, dit kunnen we misschien optimaliseren.
-
-## "Impl" directory
-* Dit fysieke onderscheid tussen interfaces en implementaties doen we in de SDK nergens. We zouden het ook gewoon "Assertions" kunnen noemen toch?  (de namespace is onveranderd).
-	
-## AnyAssertion
 * "// += ResultAssertion.CreateFailure(new IssueAssertion(Issue.TODO, "TODO", "Any did not succeed"));"  ja, is een trace is hier handig?  Moeten we iets van een tracelevel opzetten in ValidationContext?
-
-## FhirPathAssertion
-* De code om de Fhir extensies op FhirPath te installeren is overgekopieerd van de SDK. Kunnen we dat voorkomen door dingen naar common te halen?
 
 ## MinMaxValue
 * Ik zie het toevallig hier maar al die Assertions.EMPTY + (single assertion), dat moet sneller kunnen, anders maken we een nieuwe constructor op Assertions (of een factory method). Dit is wat zonde van de cycles.
