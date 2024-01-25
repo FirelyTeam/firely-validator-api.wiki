@@ -7,8 +7,8 @@ As part of making the FhirPath engine useable and performant across POCO and ITy
 * Need to detect null/empty values
 * Need to know the type of data to implement `as()` and `ofType()` and check the root node's type.
 * Need to be able to resolve contained resources and bundled resources by id
-* Need to be able to refer to the %resource, %rootResource and %context 
-* Need to be able to convert data from FHIR Quantity types to System.Quantity
+* Need to be able to refer to the `%resource`, `%rootResource` and `%context`
+* Need to be able to convert data from FHIR `Quantity` types to `System.Quantity`
 
 * Might need to be able to obtain full reflection type info (to implement https://build.fhir.org/ig/HL7/FHIRPath/#reflection)
 * Might need equality and comparison operators on non-system types.
