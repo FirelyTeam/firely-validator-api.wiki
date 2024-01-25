@@ -1,1 +1,3 @@
-Welcome to the firely-serverless-validator wiki!
+Welcome to the Firely Profile Validator Wiki.
+
+We'll put design documents and other (semi) interesting stuff here.
