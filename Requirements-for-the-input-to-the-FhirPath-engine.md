@@ -2,7 +2,7 @@ As part of making the FhirPath engine useable and performant across POCO and ITy
 
 * Need to be able to navigate through the tree of elements
 * Need to be able to get the value of a node as CQL/System type
-* Need to know the name of a node
+* Need to know the (element)name of a node
 * Need to be able to identify lists, know the size of the list and get an element at an index
 * Need to detect null/empty values
 * Need to know the type of data to implement `as()` and `ofType()` and check the root node's type.
