@@ -28,10 +28,10 @@ As part of making the Validator, FhirPath & CQL engine useable and performant ac
 * Need to know the definition path (including slice) of an element for use in diagnostic messages
 * Need to know that data is bindeable or orderable
 * Need to be able to convert data to FHIR code/coding/codeableconcept for use with the terminology service
-* Might need to be able to set annotations
 * Needs to represent the data as a string for debug purposes
 * Needs to be able to represent persistent, serializable values (for use in Fixed/Patterns)
 * Might need to be serializable to fhir
+* Might need to be able to set annotations
 
 ## CQL Engine
 * Really depends on the POCO currently, not easy to switch to another abstraction since Linq Expressions and code generation all depend on POCO's being present. To replace this, we'd need to fall back to e.g. the dynamic runtime and generate code against a DynamicMetaObject. Possible, but ambitious.
