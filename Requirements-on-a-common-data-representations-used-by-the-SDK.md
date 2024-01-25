@@ -1,5 +1,6 @@
-As part of making the FhirPath engine useable and performant across POCO and ITypedElement-based data, we are investigating new/better ways of getting data into the FhirPath engine. Currently, all data must be in `ITypedElement` form, but there are additional requirements that are not explicitly clear from the `ITypedElement` contract. We will discuss these below, as input to a possible re-design.
+As part of making the Validator, FhirPath & CQL engine useable and performant across POCO and ITypedElement-based data, we are investigating new/better ways of getting data into these engines. Currently, all data must be in `ITypedElement` form for the validator and FhirPath and in POCO form for the CQL engine. It is not immediately clear from the definitions of POCOs and ITypedElement which features are essential for the engines to function, so we will discuss these below, as input to a possible re-design.
 
+## For FhirPath
 * Need to be able to navigate through the tree of elements
 * Need to be able to get the value of a node as CQL/System type
 * Need to know the (element)name of a node
